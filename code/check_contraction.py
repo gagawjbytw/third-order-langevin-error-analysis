@@ -66,7 +66,7 @@ def endpoint_metric(method, coupling, decay, h, zero_step):
             difference = -thermostat @ linalg.expm(h * augmented)[:2, 2:]
         shear = np.eye(3)
         shear[0, 1:] = linalg.solve(difference.T, zero_step[0, 1:])
-        assert linalg.norm(shear[0, 1:] - [.25, 1/coupling]) < 463*h
+        assert linalg.norm(shear[0, 1:] - [.25, 1/coupling]) <= .66*h
         velocity_metric = [[1/decay + 1/8, 1/(2*coupling)], [1/(2*coupling), 1/decay]]
         return shear.T @ linalg.block_diag(1., velocity_metric) @ shear
 
@@ -92,12 +92,12 @@ def check_endpoints():
     for decay in [4., 5., 16., 63., 200., 419.99, 420., 800., 20000., 1e6]:
         coupling = 2 * np.sqrt(decay)
         for method in METHODS:
-            h = 1e-9 if decay < 420 else (1/(4*decay) if method == "EM" else 1e-3)
+            h = 1/(4*decay) if method == "EM" and decay >= 420 else 1e-3
             zero, unit = (harmonic_step(method, coupling, decay, h, c, cut=True) for c in (0., 1.))
             metric = endpoint_metric(method, coupling, decay, h, zero)
             assert relative_deficit(zero, metric, h) > -1e-4
-            lower = .25 - 1e-4 if decay >= 420 else .01
-            assert relative_deficit(unit, metric, h) > lower, (method, decay)
+            lower = .25 if decay >= 420 else .2
+            assert relative_deficit(unit, metric, h) > lower - 1e-4, (method, decay)
             for c in [.003, .12, .5, 1.]:
                 step = harmonic_step(method, coupling, decay, h, c, cut=True)
                 assert linalg.norm(step - ((1-c)*zero + c*unit)) < 1e-8
