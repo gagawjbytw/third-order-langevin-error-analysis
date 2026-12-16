@@ -162,7 +162,8 @@ def plot_short_memory_bias():
         ax.grid(axis="y", color="#dddcd7", linewidth=0.45)
         ax.legend(loc="upper left", frameon=False)
     axes[0].set_ylabel(r"Stationary $\mathcal{W}_2$ error")
-    figures_dir = Path(__file__).resolve().parents[1] / "figures"
+    figures_dir = Path(__file__).resolve().parents[1] / "arxiv" / "figures"
+    figures_dir.mkdir(parents=True, exist_ok=True)
     fig.savefig(figures_dir / "gaussian_short_memory_bias.pdf",
                 metadata={"CreationDate": None, "ModDate": None})
     plt.close(fig)
